@@ -9,8 +9,9 @@ import sys
 from typing import Optional
 
 RESET = "\x1b[0m"
-BOLD = "\x1b[1m"
-DIM = "\x1b[2m"
+# BOLD/DIM are bare SGR codes — paint() wraps them in "\x1b[{code}m".
+BOLD = "1"
+DIM = "2"
 
 # 256-color palette indexes used by :func:`color` shortcuts.
 _RED = "31"
@@ -19,12 +20,15 @@ _YELLOW = "33"
 _BLUE = "34"
 _MAGENTA = "35"
 _CYAN = "36"
+_WHITE = "37"
 _GRAY = "90"
 _BRIGHT_RED = "91"
 _BRIGHT_GREEN = "92"
 _BRIGHT_YELLOW = "93"
 _BRIGHT_BLUE = "94"
+_BRIGHT_MAGENTA = "95"
 _BRIGHT_CYAN = "96"
+_BRIGHT_WHITE = "97"
 
 
 class Palette:
@@ -56,6 +60,9 @@ class Palette:
     def cyan(self, t: str) -> str:
         return self.paint(_CYAN, t)
 
+    def white(self, t: str) -> str:
+        return self.paint(_WHITE, t)
+
     def gray(self, t: str) -> str:
         return self.paint(_GRAY, t)
 
@@ -73,6 +80,22 @@ class Palette:
 
     def bright_blue(self, t: str) -> str:
         return self.paint(_BRIGHT_BLUE, t)
+
+    def bright_magenta(self, t: str) -> str:
+        return self.paint(_BRIGHT_MAGENTA, t)
+
+    def bright_white(self, t: str) -> str:
+        return self.paint(_BRIGHT_WHITE, t)
+
+    # Vivid 256-color palette for cycling through ranked items.
+    _HUE_256 = [196, 214, 220, 118, 48, 51, 45, 39, 93, 201, 213]
+
+    def hue(self, index: int, t: str) -> str:
+        """Color text with a vivid 256-color hue (red→orange→yellow→green→teal→blue→purple→pink)."""
+        if not self.enabled:
+            return t
+        code = self._HUE_256[index % len(self._HUE_256)]
+        return f"\x1b[38;5;{code}m{t}{RESET}"
 
     def bold(self, t: str) -> str:
         return self.paint(BOLD, t)
