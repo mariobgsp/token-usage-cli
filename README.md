@@ -33,7 +33,7 @@ It **auto-detects** the AI tools installed on your machine and imports their
 usage records (idempotently — re-scanning never double counts):
 
 | Source | Where it looks | What it gets |
-|---|---|---|
+| --- | --- | --- |
 | **opencode** | `~/.local/share/opencode/opencode.db` | exact per-session cost + input/output/cache/reasoning tokens |
 | **pi** | `~/.pi/agent/sessions/*.jsonl` | exact per-message tokens + cost, provider/model |
 | **Hermes** | `~/.hermes/state.db` | aggregated tokens + estimated/actual cost per session |
@@ -118,3 +118,7 @@ model with `--pricing`.
 ```bash
 python3 -m unittest discover tests -v
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

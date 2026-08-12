@@ -7,16 +7,17 @@ name = "token-usage-cli"
 version = "0.1.0"
 description = "Track AI token usage and spend from local tool logs (opencode, pi, Hermes, Codex, Claude Code) with usage bars and cost."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.9"
 authors = [{ name = "mariobgsp" }]
 keywords = ["ai", "tokens", "usage", "cost", "cli", "llm"]
 classifiers = [
-    "Environment :: Console",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3",
-    "Topic :: Utilities",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Utilities",
 ]
 
 [project.scripts]
