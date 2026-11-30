@@ -30,15 +30,6 @@ def usage_bar(frac: float, width: int = 34) -> str:
     return utils.P.red(body)
 
 
-def share_bar(frac: float, width: int = 28, color="cyan") -> str:
-    frac = max(0.0, min(1.0, frac))
-    filled = int(round(frac * width))
-    if frac > 0 and filled == 0:
-        filled = 1  # any usage deserves at least one block
-    body = BAR_BLOCK * filled + BAR_EMPTY * (width - filled)
-    return getattr(utils.P, color)(body)
-
-
 def _pad(s: str, width: int) -> str:
     visible = len(_ANSI_RE.sub("", s))  # measure without escape codes
     if visible >= width:

@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 import sqlite3
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from token_usage_cli.sources.base import Source
 from token_usage_cli.utils import parse_ts
@@ -20,10 +20,10 @@ class HermesSource(Source):
     name = "hermes"
     description = "Hermes agent (~/.hermes/state.db)"
 
-    def __init__(self, db_path: Optional[str] = None) -> None:
+    def __init__(self, db_path: str | None = None) -> None:
         self._db_path = db_path
 
-    def find_data(self) -> Optional[str]:
+    def find_data(self) -> str | None:
         if self._db_path:
             p = Path(self._db_path)
             return str(p) if p.exists() else None
@@ -36,9 +36,9 @@ class HermesSource(Source):
     def scan(
         self,
         conn: sqlite3.Connection,
-        config: Dict[str, Any],
+        config: dict[str, Any],
         verbose: bool = False,
-    ) -> Tuple[List[Dict[str, Any]], int]:
+    ) -> tuple[list[dict[str, Any]], int]:
         path = self.find_data()
         if not path:
             return [], 0
@@ -58,7 +58,7 @@ class HermesSource(Source):
         db.close()
 
         seen = 0
-        new: List[Dict[str, Any]] = []
+        new: list[dict[str, Any]] = []
         for row in rows:
             seen += 1
             model = self._clean(row["model"])
@@ -80,8 +80,5 @@ class HermesSource(Source):
                 "reasoning_tokens": row["reasoning_tokens"] or 0,
                 "cost": cost,
             }
-            if self._insert(conn, rec):
-                new.append(rec)
-                if verbose:
-                    print(f"  + hermes    {rec['ts']}  {model}  cost={cost}")
+            self._emit(conn, new, rec, verbose)
         return new, seen

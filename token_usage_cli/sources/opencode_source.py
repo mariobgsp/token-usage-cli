@@ -11,9 +11,9 @@ import json
 import os
 import sqlite3
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
-from token_usage_cli.sources.base import Source
+from token_usage_cli.sources.base import Source, resolve_file
 from token_usage_cli.utils import parse_ts
 
 
@@ -21,27 +21,21 @@ class OpenCodeSource(Source):
     name = "opencode"
     description = "opencode CLI / agent (~/.local/share/opencode/opencode.db)"
 
-    def __init__(self, db_path: Optional[str] = None) -> None:
+    def __init__(self, db_path: str | None = None) -> None:
         self._db_path = db_path
 
-    def find_data(self) -> Optional[str]:
-        if self._db_path:
-            p = Path(self._db_path)
-            return str(p) if p.exists() else None
-        candidates = [
+    def find_data(self) -> str | None:
+        return resolve_file(
+            self._db_path,
             os.environ.get("OPENCODE_DB"),
             str(Path.home() / ".local/share/opencode/opencode.db"),
             str(Path.home() / ".config/opencode/opencode.db"),
-        ]
-        for c in candidates:
-            if c and Path(c).exists():
-                return c
-        return None
+        )
 
     # ------------------------------------------------------------------
 
     @staticmethod
-    def parse_model(raw: str) -> Tuple[str, str]:
+    def parse_model(raw: str) -> tuple[str, str]:
         """Return (model_name, provider) from opencode's model JSON blob."""
         try:
             obj = json.loads(raw)
@@ -66,9 +60,9 @@ class OpenCodeSource(Source):
     def scan(
         self,
         conn: sqlite3.Connection,
-        config: Dict[str, Any],
+        config: dict[str, Any],
         verbose: bool = False,
-    ) -> Tuple[List[Dict[str, Any]], int]:
+    ) -> tuple[list[dict[str, Any]], int]:
         path = self.find_data()
         if not path:
             return [], 0
@@ -89,7 +83,7 @@ class OpenCodeSource(Source):
         db.close()
 
         seen = 0
-        new: List[Dict[str, Any]] = []
+        new: list[dict[str, Any]] = []
         for row in rows:
             seen += 1
             model, provider = self.parse_model(row["model"])
@@ -106,8 +100,5 @@ class OpenCodeSource(Source):
                 "reasoning_tokens": row["tokens_reasoning"] or 0,
                 "cost": row["cost"],
             }
-            if self._insert(conn, rec):
-                new.append(rec)
-                if verbose:
-                    print(f"  + opencode  {rec['ts']}  {model}  cost={rec['cost']}")
+            self._emit(conn, new, rec, verbose)
         return new, seen
